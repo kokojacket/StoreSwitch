@@ -14,12 +14,15 @@ xcodebuild \
   -project StoreSwitch.xcodeproj \
   -scheme StoreSwitch \
   -configuration Release \
-  -destination 'platform=macOS' \
+  -destination 'generic/platform=macOS' \
   -derivedDataPath "$derived_data" \
   CODE_SIGNING_ALLOWED=NO \
+  ONLY_ACTIVE_ARCH=NO \
   build
 
 source_app="$derived_data/Build/Products/Release/StoreSwitch.app"
+# Public archives must stay Universal (Apple silicon + Intel).
+/usr/bin/lipo "$source_app/Contents/MacOS/StoreSwitch" -verify_arch arm64 x86_64
 version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$source_app/Contents/Info.plist")"
 work_dir="$(mktemp -d /tmp/storeswitch-release.XXXXXX)"
 trap '/bin/rm -rf "$work_dir"' EXIT

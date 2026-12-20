@@ -15,6 +15,7 @@ All notable changes to StoreSwitch are documented here.
 - Automatic Other Options > Don’t Upgrade when Apple offers to upgrade the account to two-factor authentication. System Events cannot read SwiftUI button labels, so a small JavaScript for Automation helper uses the accessibility API directly. It reads every translation of Other Options from macOS (AuthKitUI, 35 distinct labels). Don’t Upgrade comes from Apple’s server, so it is matched in English, Japanese and Chinese, with a narrow fallback to the second button of the options sheet. Verification-code prompts are never touched.
 - Menu names are matched in English, Chinese and Japanese.
 - GitHub Actions workflow that generates the project, checks the AppleScript, runs the tests and packages the app on every push, and publishes a release for `v*` tags.
+- Release packaging builds for a generic macOS destination and fails unless the app is Universal (arm64 + x86_64), so CI runners cannot silently produce a single-architecture archive.
 - Tests for the App Store 3.0 flow and for credentials never reaching a shell command.
 
 ### Security
