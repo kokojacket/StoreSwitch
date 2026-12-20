@@ -14,11 +14,14 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/jackljp/StoreSwitch/releases/latest"><img src="https://img.shields.io/github/v/release/jackljp/StoreSwitch?display_name=tag&sort=semver" alt="GitHub release"></a>
+  <a href="https://github.com/kokojacket/StoreSwitch/releases/latest"><img src="https://img.shields.io/github/v/release/kokojacket/StoreSwitch?display_name=tag&sort=semver" alt="GitHub release"></a>
+  <a href="https://github.com/kokojacket/StoreSwitch/actions/workflows/build.yml"><img src="https://github.com/kokojacket/StoreSwitch/actions/workflows/build.yml/badge.svg" alt="Build"></a>
   <img src="https://img.shields.io/badge/macOS-15.0%2B-111827" alt="macOS 15+">
   <img src="https://img.shields.io/badge/SwiftUI-native-2563EB" alt="SwiftUI">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-22C55E" alt="MIT License"></a>
 </p>
+
+> 本仓库 fork 自 [jackljp/StoreSwitch](https://github.com/jackljp/StoreSwitch)，在 0.2.1 的基础上加入了 macOS 27 自带 App Store 3.0 的适配，并改由 GitHub Actions 构建和发布。
 
 ## 为什么做 StoreSwitch
 
@@ -33,7 +36,10 @@ StoreSwitch **只切换 App Store 商店账号**，不会退出或修改 macOS �
 - Apple ID 与密码只保存到 macOS 钥匙串
 - 切换前二次确认，避免误退出当前商店账号
 - 自动打开 App Store、退出当前账号并填写目标账号
-- 双重认证、条款和安全验证交给用户手动确认
+- 双重认证验证码、条款和安全验证交给用户手动确认
+- 适配 macOS 27 自带的 App Store 3.0（登录输入框嵌套在多层窗口里）
+- Apple ID 通过辅助功能直接写入输入框，不会被中文、日文等输入法截走
+- 苹果提示「升级双重认证」时，自动选择「其他选项 → 不升级」
 - 界面、弹窗和权限说明自动跟随 macOS 语言，支持简体中文与英文；其他语言回退英文
 - 原生 SwiftUI 界面，Universal macOS 构建
 
@@ -45,6 +51,7 @@ StoreSwitch 的设计目标是尽量缩小凭据暴露面：
 - Apple ID 与密码保存在 macOS Keychain
 - 凭据不会写入 Git、日志、命令行参数、临时文件或剪贴板
 - 自动化脚本只在进程内生成和执行
+- 跳过「升级双重认证」提示时，会用系统自带的 JavaScript for Automation 读取 SwiftUI 按钮；这个辅助进程不接收任何账号或密码
 - App 本身不上传账号数据，也不包含分析 SDK
 
 源码可审计；安全问题请参阅 [SECURITY.md](SECURITY.md)。
@@ -53,7 +60,7 @@ StoreSwitch 的设计目标是尽量缩小凭据暴露面：
 
 ### 下载 Release
 
-1. 前往 [Releases](https://github.com/jackljp/StoreSwitch/releases/latest) 下载 `StoreSwitch-v0.2.1-macos.zip`。
+1. 前往 [Releases](https://github.com/kokojacket/StoreSwitch/releases/latest) 下载 `StoreSwitch-v0.3.0-macos.zip`。
 2. 解压后把 `StoreSwitch.app` 移到“应用程序”或 `~/Applications`。
 3. 首次启动如被 macOS 拦截，请在 Finder 中右键 App 选择“打开”。
 
@@ -69,7 +76,7 @@ open /Applications/StoreSwitch.app
 需要 Xcode、XcodeGen 与 macOS 15 或更高版本：
 
 ```bash
-git clone https://github.com/jackljp/StoreSwitch.git
+git clone https://github.com/kokojacket/StoreSwitch.git
 cd StoreSwitch
 export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 xcodegen generate
@@ -92,6 +99,10 @@ bash scripts/install.sh
 StoreSwitch 会读取 macOS 的首选语言：简体中文环境显示中文，英文环境显示英文，其他尚未翻译的语言使用英文。
 
 ## 构建与测试
+
+每次推送都会由 [GitHub Actions](.github/workflows/build.yml) 在 macOS 上生成工程、检查 AppleScript、运行测试并打包，安装包可在对应运行的 Artifacts 里下载。推送 `v*` 标签（例如 `v0.3.0`）时会自动创建 Release，附上安装包和 SHA-256 校验文件，说明取自 CHANGELOG。
+
+本机构建：
 
 ```bash
 export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
@@ -133,7 +144,9 @@ StoreSwitch/
 
 - 仅支持 macOS 15+
 - 只切换 App Store，不切换 iCloud、Apple Music 或媒体与购买项目的其它入口
-- 双重认证、验证码、条款与安全验证不能自动跳过
+- 双重认证验证码、条款与安全验证不能自动跳过
+- 「不升级」是否出现由苹果服务器决定；苹果正逐步强制双重认证，届时这一步无法跳过。跳过升级也意味着账号继续不使用双重认证
+- 短时间内反复登录会被苹果限流，App Store 会显示「无法验证身份，请检查网络连接」，等几分钟再试即可
 - 自动化依赖 App Store 的辅助功能元素，系统大版本升级后可能需要适配
 - 当前 Release 未 notarize
 

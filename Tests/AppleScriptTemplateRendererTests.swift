@@ -14,6 +14,34 @@ final class AppleScriptTemplateRendererTests: XCTestCase {
         XCTAssertTrue(source.contains("The App Store password field was not detected."))
     }
 
+    func testTemplateCoversAppStore3SignInFlow() throws {
+        let source = try AppleScriptTemplateRenderer.live().render(
+            credentials: AccountCredentials(appleID: "test@example.com", password: "test-password")
+        )
+        // App Store 3.0 nests the sign-in fields (sheet > sheet > scroll area > text field).
+        XCTAssertTrue(source.contains("collectFields"))
+        // The Apple ID is written through accessibility so an input method cannot intercept it.
+        XCTAssertTrue(source.contains("set value of tf to txt"))
+        // Two-factor upgrade prompt: Other Options comes from macOS itself, Don't Upgrade from Apple's server.
+        XCTAssertTrue(source.contains("OTHER_OPTIONS"))
+        for label in ["アップグレードしない", "Don’t Upgrade", "不升级", "不要升級"] {
+            XCTAssertTrue(source.contains(label), "missing Don't Upgrade label: \(label)")
+        }
+    }
+
+    func testCredentialsNeverReachShellCommands() throws {
+        let source = try AppleScriptTemplateRenderer.live().render(
+            credentials: AccountCredentials(appleID: "test@example.com", password: "test-password")
+        )
+        let shellLines = source.components(separatedBy: .newlines).filter { $0.contains("do shell script") }
+        XCTAssertFalse(shellLines.isEmpty)
+        for line in shellLines {
+            for secret in ["targetEmail", "targetPassword", "test@example.com", "test-password"] {
+                XCTAssertFalse(line.contains(secret), "credential reaches a shell command: \(line)")
+            }
+        }
+    }
+
     func testRenderEscapesCredentialsAndRemovesPlaceholders() throws {
         let renderer = AppleScriptTemplateRenderer(
             template: "set account to \"__STORE_SWITCH_APPLE_ID__\"\nset password to \"__STORE_SWITCH_PASSWORD__\""

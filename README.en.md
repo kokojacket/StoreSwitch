@@ -13,11 +13,14 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/jackljp/StoreSwitch/releases/latest"><img src="https://img.shields.io/github/v/release/jackljp/StoreSwitch?display_name=tag&sort=semver" alt="GitHub release"></a>
+  <a href="https://github.com/kokojacket/StoreSwitch/releases/latest"><img src="https://img.shields.io/github/v/release/kokojacket/StoreSwitch?display_name=tag&sort=semver" alt="GitHub release"></a>
+  <a href="https://github.com/kokojacket/StoreSwitch/actions/workflows/build.yml"><img src="https://github.com/kokojacket/StoreSwitch/actions/workflows/build.yml/badge.svg" alt="Build"></a>
   <img src="https://img.shields.io/badge/macOS-15.0%2B-111827" alt="macOS 15+">
   <img src="https://img.shields.io/badge/SwiftUI-native-2563EB" alt="SwiftUI">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-22C55E" alt="MIT License"></a>
 </p>
+
+> This is a fork of [jackljp/StoreSwitch](https://github.com/jackljp/StoreSwitch). On top of 0.2.1 it adds support for the App Store 3.0 that ships with macOS 27, and builds and releases through GitHub Actions.
 
 ## Why StoreSwitch?
 
@@ -32,7 +35,10 @@ StoreSwitch **only changes the account used by the App Store**. It does not sign
 - Store Apple IDs and passwords only in macOS Keychain
 - Confirm before switching to prevent accidental sign-outs
 - Open the App Store, sign out, and fill in the selected account automatically
-- Hand two-factor authentication, terms, and security checks back to the user
+- Hand two-factor verification codes, terms, and security checks back to the user
+- Support the App Store 3.0 that ships with macOS 27, whose sign-in fields are nested several sheets deep
+- Write the Apple ID through accessibility, so Chinese, Japanese, and other input methods cannot intercept it
+- When Apple offers to upgrade the account to two-factor authentication, choose Other Options > Don’t Upgrade automatically
 - Follow the macOS language automatically for the interface, alerts, and permission text; support English and Simplified Chinese, with English as the fallback
 - Native SwiftUI interface with a Universal macOS build
 
@@ -44,6 +50,7 @@ StoreSwitch is designed to minimize credential exposure:
 - Apple IDs and passwords are stored in macOS Keychain
 - Credentials are never written to Git, logs, command-line arguments, temporary files, or the clipboard
 - The automation script is rendered and executed only in memory
+- Skipping the two-factor upgrade prompt uses the built-in JavaScript for Automation to read SwiftUI buttons; that helper process never receives an Apple ID or password
 - The app does not upload account data and contains no analytics SDK
 
 The source is available for inspection. See [SECURITY.md](SECURITY.md) for security reporting guidance.
@@ -52,7 +59,7 @@ The source is available for inspection. See [SECURITY.md](SECURITY.md) for secur
 
 ### Download a release
 
-1. Open [Releases](https://github.com/jackljp/StoreSwitch/releases/latest) and download `StoreSwitch-v0.2.1-macos.zip`.
+1. Open [Releases](https://github.com/kokojacket/StoreSwitch/releases/latest) and download `StoreSwitch-v0.3.0-macos.zip`.
 2. Extract the archive and move `StoreSwitch.app` to `/Applications` or `~/Applications`.
 3. If macOS blocks the first launch, right-click the app in Finder and choose **Open**.
 
@@ -68,7 +75,7 @@ open /Applications/StoreSwitch.app
 You need Xcode, XcodeGen, and macOS 15 or later:
 
 ```bash
-git clone https://github.com/jackljp/StoreSwitch.git
+git clone https://github.com/kokojacket/StoreSwitch.git
 cd StoreSwitch
 export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 xcodegen generate
@@ -91,6 +98,10 @@ If you upgraded from an early ad-hoc build and see Keychain error `-25293`, edit
 StoreSwitch reads the preferred macOS language: Simplified Chinese systems display Chinese, English systems display English, and untranslated languages fall back to English.
 
 ## Build and test
+
+Every push runs [GitHub Actions](.github/workflows/build.yml) on macOS: it generates the project, checks the AppleScript, runs the tests, and packages the app. The archive is attached to the run as an artifact. Pushing a `v*` tag (for example `v0.3.0`) also creates a GitHub release with the archive, its SHA-256 checksum, and notes taken from the changelog.
+
+To build locally:
 
 ```bash
 export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
@@ -132,7 +143,9 @@ StoreSwitch/
 
 - Requires macOS 15 or later
 - Switches only the App Store account, not iCloud, Apple Music, or other Media & Purchases entry points
-- Cannot bypass two-factor authentication, verification codes, terms, or security checks
+- Cannot bypass two-factor verification codes, terms, or security checks
+- Apple’s server decides whether Don’t Upgrade is offered. Apple is gradually making two-factor authentication mandatory, and then this step cannot be skipped. Skipping the upgrade also means the account stays without two-factor authentication
+- Signing in repeatedly in a short time gets rate-limited by Apple. The App Store then reports that it could not verify your identity and asks you to check the network connection; wait a few minutes and try again
 - Depends on App Store accessibility elements and may need updates after major macOS releases
 - The current release is not Apple-notarized
 
